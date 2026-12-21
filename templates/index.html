@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Home
+{% endblock %}
+
+{% block main %}
+    <h1>Recent workouts</h1>
+
+    {% if not rows %}
+        <p>No workouts yet. <a href="/log">Log your first one</a></p>
+    {% endif %}
+
+    {% for date, day_rows in rows | groupby("date") | reverse %}
+        <div class="card shadow-sm mb-4">
+            <div class="card-header fw-semibold">{{ date }}</div>
+            <div class="card-body">
+                {% for exercise, ex_rows in day_rows | groupby("name") %}
+                    <h5>{{ exercise }} <small class="text-muted">({{ ex_rows[0].muscle_group }})</small></h5>
+                    <table class="table table-sm mb-4">
+                        <thead>
+                            <tr><th>Set</th><th>Reps</th><th>Weight (kg)</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for s in ex_rows %}
+                                <tr>
+                                    <td>{{ s.sets_number }}</td>
+                                    <td>{{ s.reps }}</td>
+                                    <td>{{ s.weight }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% endfor %}
+            </div>
+        </div>
+    {% endfor %}
+{% endblock %}
