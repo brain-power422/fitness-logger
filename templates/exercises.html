@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Exercises
+{% endblock %}
+
+{% block main %}
+    <form action="/exercises" method="POST" class="mb-5">
+
+        <div class="mb-3">
+            <input autocomplete="off" autofocus class="form-control mx-auto w-auto" name="name" placeholder="Name of the exercise" type="text">
+        </div>
+        
+        <div class="mb-3">
+            <select class="form-select mx-auto w-auto" name="muscle_group">
+                <option disabled selected value="">Muscle group</option>
+                {% for group in muscle_groups %}
+                    <option value="{{ group }}">{{ group }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <button class="btn btn-primary" type="submit">Add exercise</button>
+    </form>
+
+    {% if exercises %}
+        <table class="table">
+            <thead>
+                <tr><th>Exercise</th><th>Muscle group</th></tr>
+            </thead>
+            <tbody>
+                {% for e in exercises %}
+                    <tr>
+                        <td>{{ e.name }}</td>
+                        <td>{{ e.muscle_group }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No exercises yet. Add your first one above.</p>
+    {% endif %}
+        
+{% endblock %}

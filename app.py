@@ -134,12 +134,50 @@ def index():
     )
     return render_template("index.html", rows=rows)
 
+MUSCLE_GROUPS = ["Chest", "Shoulders", "Back", "Legs", "Biceps", "Triceps", "Core"]
 
 @app.route("/exercises", methods=["GET", "POST"])
 @login_required
 def exercises():
-    """Add an exercise (POST) and list your exercies (GET)"""
-    return ("TODO")
+    """Add an exercise (POST) and list your exercises (GET)"""
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        muscle_group = request.form.get("muscle_group")
+
+        # If name is empty
+        if not name:
+            return apology("Must provide name", 400)
+
+        # If muscle_group is empty
+        if not muscle_group:
+            return apology("Must provide muscle group", 400)
+        
+        if muscle_group not in MUSCLE_GROUPS:
+            return apology("Invalid muscle group", 400)
+
+        # Reject duplicates for this user
+        existing = db.execute(
+            "SELECT id FROM exercises WHERE user_id = ? AND LOWER(name) = LOWER(?)", 
+            session["user_id"], name
+        )
+
+        # if existing has any rows -> apology("Exercise already exists", 400)
+        if len(existing) > 0:
+            return apology("Exercise already exists", 400)
+        
+        db.execute(
+            "INSERT INTO exercises(user_id, name, muscle_group) VALUES(?, ?, ?)"
+            , session["user_id"], name, muscle_group
+        )
+        return redirect("/exercises")
+
+    # GET: Load this user's exercises
+    rows = db.execute(
+        "SELECT name, muscle_group FROM exercises WHERE user_id = ? ORDER BY muscle_group, name",
+        session["user_id"]
+    )
+    return render_template("exercises.html", exercises=rows, muscle_groups=MUSCLE_GROUPS)
 
 
 @app.route("/log", methods=["GET", "POST"])
